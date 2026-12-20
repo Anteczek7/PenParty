@@ -1,11 +1,11 @@
-# Penparty 🐧🎉
+# Penparty 🐧🎄
 
-Pingwinie gry na imprezę na jednym telefonie lub komputerze, który przekazujecie sobie z rąk do rąk. Z tej samej rodziny co Pengeo, PenGuess i PenClub.
+Pingwinie gry na imprezę, w które każdy gra na swoim telefonie. Jedna osoba tworzy prywatny pokój, a reszta dołącza 4-cyfrowym PIN-em albo kodem QR. W pokoju może być do 7 graczy.
 
 **Gry:**
 - **Penspy**: wszyscy znają tajne miejsce, a jedna osoba jest szpiegiem.
-- **Pendraw**: rysujesz hasło na ekranie, a reszta zgaduje.
+- **Pendraw**: jedna osoba rysuje na swoim telefonie, a reszta zgaduje na swoich.
 - **Penmime**: kalambury albo opisywanie haseł na czas.
 - **Penbluff**: dziwne fakty, a wy oceniacie, czy to prawda, czy ściema.
 
-Gra jest dla 3–10 graczy, ma wspólną tabelę punktów oraz wersje PL i EN. Można ją dodać do ekranu głównego telefonu i działa offline.
+Pokoje działają w czasie rzeczywistym przez Supabase Realtime. Gra ma wersje PL i EN.
