@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Penparty</title>
+<meta name="claude:search" content="Penparty is a penguin-themed party game collection for friends sharing one phone or computer. It includes a spy game where one player doesn't know the secret location, a draw-and-guess game on a sketch canvas, charades and describe-the-word rounds, and a true-or-false bluff quiz, with a shared scoreboard. Each player is a small penguin with a coloured scarf sliding across a festive ice square. Polish and English. Same family as Pengeo and Penvest.">
+<meta name="theme-color" content="#b39ae8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Penparty">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" id="fav" type="image/svg+xml" href="">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, minimal, playful — same family as Pengeo, Penguess and Penvest
+   IDEA: a party on the ice; every player is a penguin, and the leader slides furthest towards the stage
+   PICTURE: one flat panorama strip — bunting, string lights, an ice stage, an igloo; the sky colour follows the game
+   COLOUR and TYPE: paper white and ink, one colour per player scarf, mode colours as in Pengeo; Inter
+   LAYOUT: title row, picture, one quiet card; single column */
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f9,#111418);--card:light-dark(#fff,#181c21);--ink:light-dark(#14171c,#eef1f5);--mute:light-dark(#6a717c,#9aa3ae);--line:light-dark(#e5e8ec,#2a3038);--acc:light-dark(#8b6fd6,#c7b3f2);--soft:light-dark(#f1f3f6,#20252c);--ok:light-dark(#2f9e6a,#7fd6ab);--bad:#e0697a}
+.nm{background:linear-gradient(transparent 58%,color-mix(in srgb,var(--pc) 75%,transparent) 58%);padding:0 .12em;border-radius:3px;color:var(--ink)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+:root{--sh:clamp(150px,min(38vh,30vw),500px)}
+.wrap{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:clamp(12px,2vw,28px) clamp(12px,3vw,48px)}
+.wrap>main{flex:1}
+button{font:500 15px Inter,sans-serif;min-height:46px;padding:10px 18px;border-radius:10px;border:1px solid var(--ink);cursor:pointer;background:var(--ink);color:var(--bg)}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+button:hover{opacity:.88}button:disabled{opacity:.4;cursor:default}
+input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+html.phone{--sh:clamp(110px,22vh,170px)}
+.phone .wrap{padding:8px 10px}
+.phone header{margin-bottom:8px}.phone #sub{display:none}
+.phone .card{padding:14px;gap:14px;border-radius:14px;margin-top:8px}
+.phone button{min-height:50px;font-size:16px}
+.phone .lang button,.phone .quit{min-height:34px;font-size:13px}.phone .quit{min-height:36px}
+.phone .act{position:sticky;bottom:0;z-index:6;background:var(--card);padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin-bottom:-14px;box-shadow:0 -12px 14px -12px rgba(30,40,60,.2)}
+.phone .act .go,.phone .act>button{flex:1 1 0;min-height:58px;font-size:18px}
+.phone .modes{grid-template-columns:repeat(2,minmax(0,1fr))}.phone .mode{min-height:0;padding:12px}.phone .mode small{font-size:12.5px;line-height:1.35}.phone .mode .mi{display:none}
+.phone .plist{grid-template-columns:repeat(2,minmax(0,1fr))}.phone .pin input{font-size:16px}
+.phone .pchip{min-height:52px;font-size:16px;padding:6px 16px 6px 8px}
+.phone .chip{min-height:46px}
+.phone .big{font-size:clamp(32px,10vw,52px)}.phone .q{font-size:clamp(21px,6vw,30px)}
+.phone #cv{aspect-ratio:3/4;max-height:60vh}.phone .sw{width:40px;height:40px}.phone .tb{min-height:42px}
+.phone .locs{grid-template-columns:repeat(2,minmax(0,1fr))}.phone .locs span{padding:10px}
+.phone .vb{min-height:46px;padding:4px 16px}.phone .vrow{padding:8px 8px 8px 12px}
+.phone .credit{display:none}.phone .pg b{font-size:10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+h1{font:600 clamp(24px,3.6vw,34px)/1.1 Inter,sans-serif;margin:0;letter-spacing:-.02em}
+h1 span{color:var(--mute);font-weight:400}
+.logo{width:36px;height:36px;vertical-align:-8px;margin-right:8px}
+.hr{display:flex;align-items:center;gap:12px;margin-left:auto}
+.lang{display:flex;border:1px solid var(--line);border-radius:999px;padding:2px}
+.lang button{min-height:30px;padding:4px 12px;border:0;border-radius:999px;background:transparent;color:var(--mute);font-size:13px;font-weight:600}
+.lang button.on{background:var(--ink);color:var(--bg)}
+
+.scene{position:relative;flex:none;height:var(--sh);border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(16,24,40,.08)}
+.scene svg.land{position:absolute;inset:0;width:100%;height:100%}
+#s1,#s2{transition:stop-color 1s}
+#sun,#moon{transition:opacity 1s}
+.lt{animation:tw 2.4s ease-in-out infinite}@keyframes tw{50%{opacity:.35}}
+.fw{animation:fw 3.4s ease-out infinite;opacity:0}@keyframes fw{0%{transform:scale(.2);opacity:0}15%{opacity:1}60%{transform:scale(1);opacity:.75}100%{transform:scale(1.08);opacity:0}}
+.spot{transform-origin:top center;animation:sw 5s ease-in-out infinite alternate}@keyframes sw{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+#pengs{position:absolute;inset:0;z-index:2;pointer-events:none}
+.pg{position:absolute;bottom:7%;width:calc(var(--sh)*.2);max-width:76px;min-width:34px;transition:left 1s cubic-bezier(.3,1.2,.5,1),bottom 1s;transform:translateX(-50%)}
+.pg svg{display:block;width:100%;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-3px) rotate(-3deg)}}
+.pg b{position:absolute;left:50%;bottom:100%;transform:translate(-50%,-2px);font:700 11px Inter;color:#1d2430;box-shadow:0 2px 6px rgba(0,0,0,.08);background:var(--pc);padding:1px 7px;border-radius:999px;white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis}
+.pg i{position:absolute;left:50%;bottom:calc(100% + 16px);transform:translateX(-50%);font:700 11px Inter;font-style:normal;color:#14171c;background:rgba(255,255,255,.92);padding:0 6px;border-radius:999px}
+.dist{position:absolute;left:14px;top:10px;font:600 clamp(18px,calc(var(--sh)*.11),34px) Inter;color:#14171c;z-index:3}
+.dist small{display:block;font:500 12px Inter;color:#3d4450}
+.acc{position:absolute;inset:0;pointer-events:none;z-index:3}
+.apill{position:absolute;right:12px;top:10px;display:flex;align-items:center;gap:6px;padding:5px 12px 5px 6px;border-radius:999px;background:rgba(255,255,255,.9);color:#14171c;font:600 13px Inter;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.apill svg{width:22px;height:22px;padding:4px;border-radius:50%;background:var(--mc);stroke:#1d2430;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.watch{position:absolute;right:12px;top:8px;width:calc(var(--sh)*.34);max-width:92px;min-width:56px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.15))}
+.watch.low{animation:wob .5s ease-in-out infinite}@keyframes wob{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+.wx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:4}
+.wx i{position:absolute;top:-12px;display:block;width:7px;height:10px;border-radius:2px;animation:cf linear forwards}
+@keyframes cf{to{transform:translate(var(--dx),calc(var(--sh) + 30px)) rotate(720deg)}}
+.flash{position:absolute;inset:0;display:grid;place-items:center;font:600 clamp(26px,5vw,40px) Inter;color:#14171c;background:rgba(255,255,255,.55);opacity:0;pointer-events:none;transition:opacity .25s;z-index:5}
+.flash.on{opacity:1}
+
+.card{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,30px);display:flex;flex-direction:column;gap:18px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.06)}
+.lbl{font:600 13px Inter;color:var(--mute);margin:0 0 8px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
+.mode{position:relative;overflow:hidden;text-align:left;background:transparent;color:var(--ink);border:1px solid var(--line);padding:14px 16px;border-radius:12px;min-height:96px;font-weight:400;line-height:1.45;transition:transform .15s,box-shadow .15s,border-color .15s}
+.mode:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(16,24,40,.08);opacity:1}
+.mode b{display:block;font:600 16px Inter;margin-bottom:4px}.mode small{color:var(--mute);font-size:14px}
+.mode.on{border-color:var(--mc);box-shadow:inset 0 0 0 1.5px var(--mc),0 8px 24px color-mix(in srgb,var(--mc) 18%,transparent);background:color-mix(in srgb,var(--mc) 6%,var(--card))}
+.mi{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--soft);margin-bottom:8px}.mi svg{width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mode .mi{background:var(--mc)}.mode .mi svg{stroke:#1d2430}
+.deco{position:absolute;right:10px;top:10px;width:46px;height:46px;fill:var(--mc);stroke:var(--mc);opacity:.16;transform:rotate(12deg);transition:opacity .2s,transform .3s}
+.mode:hover .deco,.mode.on .deco{opacity:.32;transform:rotate(0) scale(1.08)}
+@media(max-width:600px){.modes{grid-template-columns:repeat(2,minmax(0,1fr))}.mode{min-height:0;padding:12px}.mode small{font-size:13px;line-height:1.35}.mode .mi{display:none}}
+.go{min-height:52px;padding:12px 28px;font-size:17px;font-weight:600;border:0;background:var(--mc);color:#1d2430;box-shadow:0 6px 18px color-mix(in srgb,var(--mc) 35%,transparent)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:40px;padding:6px 14px;border-radius:999px;background:transparent;color:var(--ink);border:1px solid var(--line);font-size:14px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pchip{min-height:44px;padding:6px 14px 6px 8px;border-radius:999px;background:transparent;color:var(--ink);border:1.5px solid var(--line);font-size:15px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.pchip i{width:22px;height:22px;border-radius:50%;background:var(--pc);flex:none}
+.pchip.on{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 14%,var(--card))}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--mute);font-size:13px;align-items:center}
+.quit{min-height:30px;padding:4px 12px;font-size:13px;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:999px}
+.bar{height:4px;border-radius:4px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--mc,var(--acc));transition:width .3s}
+.ask{color:var(--mute);font-size:15px;margin:0}
+.big{font:600 clamp(34px,6vw,58px)/1.05 Inter;margin:0;letter-spacing:-.02em;text-wrap:balance}
+.q{font:600 clamp(22px,min(3vw,5vh),38px)/1.2 Inter;margin:0;letter-spacing:-.01em;text-wrap:balance}
+.res{border-radius:12px;padding:12px 16px;background:var(--soft);font-size:15px}
+.res.g{background:color-mix(in srgb,var(--ok) 13%,var(--card))}.res.r{background:color-mix(in srgb,var(--bad) 11%,var(--card))}
+.credit{color:var(--mute);font-size:12px;margin-top:16px;text-align:center}
+
+/* players + scores */
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:8px}
+.pin{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:6px 6px 6px 10px}
+.pin i{width:14px;height:14px;border-radius:50%;background:var(--pc);flex:none}
+.pin input{flex:1;border:0;background:transparent;color:var(--ink);font:500 16px Inter;padding:8px 4px;min-height:40px}
+.pin button{min-height:36px;width:36px;padding:0;background:transparent;border:0;color:var(--mute);font-size:20px}
+.board{display:grid;gap:6px}
+.brow{display:grid;grid-template-columns:22px minmax(0,140px) minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:15px}
+.brow i{width:14px;height:14px;border-radius:50%;background:var(--pc)}
+.brow span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.brow .tr{height:10px;border-radius:6px;background:var(--soft);overflow:hidden}.brow .tr b{display:block;height:100%;background:var(--pc);border-radius:6px;transition:width .6s}
+.brow em{font-style:normal;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.brow small{color:var(--ok);font-weight:600}
+
+/* pass screen */
+.pass{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:12px 0}
+.pass svg{width:84px}
+.reveal{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:22px 16px;border-radius:16px;background:color-mix(in srgb,var(--mc) 9%,var(--card));border:1.5px solid color-mix(in srgb,var(--mc) 35%,transparent)}
+.reveal .tag{font:700 12px Inter;color:#1d2430;background:var(--mc);padding:3px 10px;border-radius:999px}
+.locs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:6px}
+.locs span{font-size:14px;padding:7px 10px;border-radius:8px;background:var(--soft);cursor:pointer;user-select:none}
+.locs span.x{text-decoration:line-through;opacity:.45}
+.tbig{font:700 clamp(40px,8vw,64px)/1 Inter;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.tbig.low{color:var(--bad)}
+.wcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:520px){.wcards{grid-template-columns:minmax(0,1fr)}}
+.wcard{text-align:left;background:transparent;color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:14px;min-height:90px;display:flex;flex-direction:column;justify-content:space-between}
+.wcard b{font:600 19px Inter}.wcard small{color:var(--mute);font-size:13px}
+.wcard:hover{border-color:var(--mc);opacity:1}
+
+/* canvas */
+.cvw{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#fff}
+#cv{display:block;width:100%;aspect-ratio:4/3;max-height:58vh;touch-action:none;cursor:crosshair;background:#fff}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sw{width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;border:2px solid var(--line);background:var(--c)}
+.sw.on{outline:3px solid var(--acc);outline-offset:2px}
+.tb{min-height:36px;padding:4px 12px;font-size:14px;background:transparent;color:var(--ink);border:1px solid var(--line)}
+.tb.on{background:var(--ink);color:var(--bg)}
+.peek{background:var(--soft);color:var(--ink);border:1px dashed var(--line);user-select:none;-webkit-user-select:none;touch-action:none}
+
+/* bluff */
+.votes{display:grid;gap:8px}
+.vrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:6px 6px 6px 12px}
+.vrow span{display:flex;align-items:center;gap:8px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vrow span i{width:14px;height:14px;border-radius:50%;background:var(--pc);flex:none}
+.vrow .row{gap:6px}
+.vb{min-height:38px;padding:4px 14px;font-size:14px;background:transparent;color:var(--ink);border:1px solid var(--line)}
+.vb.t.on{background:#9fdcc8;border-color:#9fdcc8;color:#1d2430}.vb.f.on{background:#f4a6a6;border-color:#f4a6a6;color:#1d2430}
+.vrow.win{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 8%,var(--card))}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <h1><span id="logo" style="color:inherit"></span>Penparty <span id="sub">· gry na imprezę</span></h1>
+ <div class="hr"><div class="lang" role="group" aria-label="Language"><button type="button" data-lang="pl">PL</button><button type="button" data-lang="en">EN</button></div></div>
+</header>
+
+<section class="scene" id="scene" aria-label="Penguin party">
+ <svg class="land" viewBox="0 0 800 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+   <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop id="s1" offset="0" stop-color="#d8ecff"/><stop id="s2" offset="1" stop-color="#fde8f1"/></linearGradient>
+   <radialGradient id="sunG"><stop offset="0" stop-color="#fff3c2"/><stop offset=".55" stop-color="#ffd36e"/><stop offset="1" stop-color="#ffd36e" stop-opacity="0"/></radialGradient>
+   <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c9" stop-opacity=".75"/><stop offset="1" stop-color="#fff6c9" stop-opacity="0"/></linearGradient>
+   <g id="cl"><ellipse cx="2" cy="3" rx="24" ry="6" fill="#e9eff8"/><ellipse cx="0" cy="0" rx="26" ry="9" fill="#fff"/><ellipse cx="-12" cy="-6" rx="13" ry="9" fill="#fff"/><ellipse cx="10" cy="-8" rx="15" ry="11" fill="#fff"/></g>
+   <g id="spine"><rect x="-1.5" y="-4" width="3" height="5" fill="#a0896c"/><path d="M-12 0 L0 -40 L12 0Z" fill="#8fc2ad"/><path d="M0 -40 L12 0 L4 0Z" fill="#7db29c"/><path d="M-9 -14 L0 -46 L9 -14Z" fill="#a3d1bd"/><path d="M-12 0 L-6 -4 L0 0 L6 -4 L12 0" stroke="#fff" stroke-width="2" fill="none"/><path d="M-5 -30 L0 -46 L5 -30 L2 -32 L0 -29 L-2 -32Z" fill="#fff"/></g>
+  </defs>
+  <rect width="800" height="200" fill="url(#sky)"/>
+  <circle id="sun" cx="720" cy="46" r="34" fill="url(#sunG)"/>
+  <g id="moon" opacity="0"><circle cx="720" cy="44" r="15" fill="#fdf6d8"/><circle cx="727" cy="39" r="13" fill="#4a3f78"/><g fill="#fff"><circle cx="120" cy="30" r="1.2"/><circle cx="260" cy="20" r="1"/><circle cx="560" cy="28" r="1.3"/><circle cx="640" cy="60" r="1"/><circle cx="60" cy="70" r="1"/></g></g>
+  <g id="clouds"><use href="#cl" x="170" y="58" opacity=".9"/><use href="#cl" x="470" y="44" opacity=".75"/></g>
+  <g id="city"></g>
+ </svg>
+ <div id="pengs" aria-hidden="true"></div>
+ <div class="acc" id="acc" aria-hidden="true"></div>
+ <div class="dist"><span id="dm">Penparty</span><small id="bname"></small></div>
+ <div class="wx" id="wx" aria-hidden="true"></div>
+ <div class="flash" id="flash">Brawo!</div>
+</section>
+
+<main class="card" id="stage" aria-live="polite"></main>
+<p class="credit" id="credit"></p>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s),stage=$('#stage');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const st={get(k,d){try{const v=localStorage.getItem('pparty_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('pparty_'+k,JSON.stringify(v))}catch(e){}}};
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.random()*a.length|0];
+
+/* ---------- logo + penguin ---------- */
+const LOGO=id=>`<svg class="logo" aria-hidden="true" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2d4ff"/><stop offset="1" stop-color="#b39ae8"/></linearGradient><clipPath id="${id}c"><rect width="100" height="100" rx="24"/></clipPath></defs><g clip-path="url(#${id}c)"><rect width="100" height="100" fill="url(#${id}g)"/><path d="M0 74 Q50 63 100 74 V100 H0Z" fill="#eef6fd"/><g fill="#ffd36e"><rect x="14" y="16" width="5" height="8" rx="1" transform="rotate(20 16 20)"/><rect x="80" y="40" width="5" height="8" rx="1" transform="rotate(-25 82 44)"/></g><g fill="#5ee0c0"><rect x="76" y="14" width="5" height="8" rx="1" transform="rotate(-10 78 18)"/><rect x="18" y="48" width="5" height="8" rx="1" transform="rotate(35 20 52)"/></g></g><ellipse cx="50" cy="56" rx="21" ry="25" fill="#1c2128"/><ellipse cx="50" cy="63" rx="14.5" ry="17.5" fill="#f7f9fb"/><path d="M40 34 L50 8 L60 34Z" fill="#f2c94c"/><path d="M44 24 L56 24 M42 30 L58 30" stroke="#e5484d" stroke-width="3"/><circle cx="50" cy="8" r="4.5" fill="#e5484d"/><circle cx="43.5" cy="45" r="4.2" fill="#fff"/><circle cx="56.5" cy="45" r="4.2" fill="#fff"/><circle cx="44" cy="45.5" r="2.2" fill="#1c2128"/><circle cx="56" cy="45.5" r="2.2" fill="#1c2128"/><path d="M45.5 50 H54.5 L50 55Z" fill="#f2a33a"/><path d="M33 53 Q50 63 67 53" stroke="#e5484d" stroke-width="6" fill="none" stroke-linecap="round"/><rect x="37" y="79" width="11" height="5" rx="2.5" fill="#f2a33a"/><rect x="52" y="79" width="11" height="5" rx="2.5" fill="#f2a33a"/></svg>`;
+$('#logo').innerHTML=LOGO('lg');
+$('#fav').href='data:image/svg+xml,'+encodeURIComponent(LOGO('fv').replace('class="logo" aria-hidden="true" ',''));
+const PENG=(c,crown)=>`<svg viewBox="0 0 60 74"><ellipse cx="30" cy="71" rx="17" ry="2.6" fill="rgba(60,70,90,.16)"/><path d="M14 36 Q4 47 8 58 Q14 52 17 45Z" fill="#2a3038"/><path d="M46 36 Q56 47 52 58 Q46 52 43 45Z" fill="#2a3038"/><ellipse cx="30" cy="42" rx="17" ry="23" fill="#1f242c"/><path d="M17 30 Q20 22 30 22 Q40 22 43 30 Q44 40 39 46 Q30 52 21 46 Q16 40 17 30Z" fill="#2a3039" opacity=".5"/><ellipse cx="30" cy="48" rx="11.5" ry="15.5" fill="#fbfcfd"/><ellipse cx="30" cy="55" rx="9" ry="8" fill="#eef1f6"/><circle cx="24.5" cy="31" r="3.8" fill="#fff"/><circle cx="35.5" cy="31" r="3.8" fill="#fff"/><circle cx="25" cy="31.5" r="2" fill="#1c2128"/><circle cx="35" cy="31.5" r="2" fill="#1c2128"/><circle cx="25.7" cy="30.7" r=".8" fill="#fff"/><circle cx="35.7" cy="30.7" r=".8" fill="#fff"/><ellipse cx="20.5" cy="36.5" rx="2.6" ry="1.5" fill="#f7b6c8" opacity=".85"/><ellipse cx="39.5" cy="36.5" rx="2.6" ry="1.5" fill="#f7b6c8" opacity=".85"/><path d="M26.5 35 H33.5 L30 37.6Z" fill="#f4b04f"/><path d="M27.5 37.4 H32.5 L30 39.6Z" fill="#e49a3a"/><path d="M15.5 40 Q30 48 44.5 40" stroke="${c}" stroke-width="5.5" fill="none" stroke-linecap="round"/><path d="M19 42.5 l2 -3.4 M25 44.6 l1.4 -3.8 M31.5 44.8 l-.6 -3.9 M38 43 l-1.6 -3.6" stroke="#fff" stroke-width="1.4" opacity=".75"/><path d="M38 43 l3.4 11 l4.6 -2 l-3.4 -10Z" fill="${c}"/><path d="M40.6 51 l4.2 -1.6" stroke="#fff" stroke-width="1.2" opacity=".75"/><path d="M18 63 q-2 3 1 4 h8 q2 -1 0 -4Z" fill="#f4b04f"/><path d="M33 63 q-2 3 0 4 h8 q3 -1 1 -4Z" fill="#f4b04f"/><path d="M21 67 v-2 M24 67 v-2 M36 67 v-2 M39 67 v-2" stroke="#e49a3a" stroke-width=".8"/>${crown?'<path d="M19 21 L21.5 10 L26 16.5 L30 7.5 L34 16.5 L38.5 10 L41 21Z" fill="#f7d58b" stroke="#e5bb5c" stroke-width="1"/><circle cx="30" cy="12" r="1.4" fill="#f4a6a6"/><circle cx="22" cy="14" r="1" fill="#a7c7f2"/><circle cx="38" cy="14" r="1" fill="#9fdcc8"/>':`<path d="M22.5 21.5 L30 3.5 L37.5 21.5Z" fill="${c}"/><path d="M24.6 16.5 L35.4 16.5 M26.7 11.5 L33.3 11.5" stroke="#fff" stroke-width="1.8" opacity=".85"/><circle cx="30" cy="3.5" r="3" fill="#fff6d6" stroke="#f7d58b" stroke-width=".8"/>`}</svg>`;
+
+/* ---------- content ---------- */
+const COLORS=['#f4a6a6','#a7c7f2','#9fdcc8','#f7c98b','#c7b3f2','#f5b3d0','#a3dbe8','#dcc5a6','#b8e0a8','#bfc5d2'];
+const W=(s)=>s.trim().split(',').map(x=>x.trim().split('|'));
+const WORDS=[W(`kot|cat,pies|dog,dom|house,słońce|sun,rower|bicycle,pizza|pizza,ryba|fish,drzewo|tree,samochód|car,parasol|umbrella,okulary|glasses,banan|banana,zegar|clock,gitara|guitar,balon|balloon,książka|book,telefon|phone,lody|ice cream,but|shoe,kapelusz|hat,gwiazda|star,księżyc|moon,chmura|cloud,jabłko|apple,rakieta|rocket,statek|ship,ptak|bird,kwiat|flower,serce|heart,klucz|key,ślimak|snail,motyl|butterfly,tort|cake,świeca|candle,krzesło|chair`),
+W(`pingwin|penguin,bałwan|snowman,zamek|castle,latarnia morska|lighthouse,smok|dragon,wulkan|volcano,piramida|pyramid,tęcza|rainbow,pirat|pirate,robot|robot,syrena|mermaid,kangur|kangaroo,żyrafa|giraffe,helikopter|helicopter,namiot|tent,ognisko|campfire,karuzela|carousel,astronauta|astronaut,kaktus|cactus,kucharz|chef,superbohater|superhero,dentysta|dentist,piekarz|baker,mikrofon|microphone,aparat fotograficzny|camera,plecak|backpack,hamak|hammock,deskorolka|skateboard,akwarium|aquarium,wieża Eiffla|Eiffel Tower,diabelski młyn|Ferris wheel,nurek|diver,strażak|firefighter,kosmita|alien,sztangista|weightlifter`),
+W(`giełda|stock exchange,inflacja|inflation,grawitacja|gravity,Wi-Fi|Wi-Fi,poniedziałek|Monday,déjà vu|déjà vu,sen|dream,wolność|freedom,zazdrość|jealousy,korek uliczny|traffic jam,egzamin|exam,selfie|selfie,recykling|recycling,globalne ocieplenie|global warming,kredyt|loan,Black Friday|Black Friday,randka w ciemno|blind date,praca zdalna|remote work,emerytura|retirement,burza mózgów|brainstorm,czarna dziura|black hole,dywidenda|dividend,cło|tariff,podatek|tax,bankructwo|bankruptcy,efekt motyla|butterfly effect,prokrastynacja|procrastination,jet lag|jet lag,nostalgia|nostalgia,spóźnienie|being late,plotka|gossip,rozmowa o pracę|job interview,rachunek w restauracji|restaurant bill,zła fryzura|bad haircut,urodziny niespodzianka|surprise party`)];
+const LOCS=W(`lotnisko|airport,szpital|hospital,szkoła|school,plaża|beach,kino|cinema,statek piracki|pirate ship,stacja kosmiczna|space station,restauracja|restaurant,bank|bank,cyrk|circus,supermarket|supermarket,zoo|zoo,uniwersytet|university,siłownia|gym,biblioteka|library,pociąg|train,hotel|hotel,teatr|theatre,muzeum|museum,stadion|stadium,wesele|wedding,igloo|igloo,giełda|stock exchange,stok narciarski|ski slope,łódź podwodna|submarine,biuro|office,koncert|concert,kemping|campsite,akwarium|aquarium,salon fryzjerski|hair salon`);
+/* [pl, en, true?, pl why, en why] */
+const FACTS=[
+['Ośmiornica ma trzy serca.','An octopus has three hearts.',1,'Dwa pompują krew przez skrzela, trzecie do reszty ciała.','Two pump blood through the gills, the third to the rest of the body.'],
+['Banany są botanicznie jagodami, a truskawki nie.','Bananas are botanically berries, strawberries are not.',1,'Według definicji botanicznej jagoda rozwija się z jednego słupka — truskawka się nie łapie.','By the botanical definition a berry grows from one ovary — the strawberry doesn’t qualify.'],
+['Na Wenus doba trwa dłużej niż rok.','A day on Venus is longer than its year.',1,'Wenus obraca się wokół osi wolniej, niż okrąża Słońce.','Venus spins on its axis more slowly than it orbits the Sun.'],
+['Pingwiny cesarskie potrafią zanurkować na ponad 500 metrów.','Emperor penguins can dive deeper than 500 metres.',1,'Rekordowe nurkowania przekraczały 500 m i trwały ponad 20 minut.','Record dives went past 500 m and lasted over 20 minutes.'],
+['Narodowym zwierzęciem Szkocji jest jednorożec.','Scotland’s national animal is the unicorn.',1,'Jednorożec widnieje w szkockiej heraldyce od średniowiecza.','The unicorn has been in Scottish heraldry since the Middle Ages.'],
+['Latem wieża Eiffla jest o kilkanaście centymetrów wyższa.','The Eiffel Tower grows over ten centimetres in summer.',1,'Metal rozszerza się pod wpływem ciepła.','Metal expands in the heat.'],
+['Rekiny istniały wcześniej niż drzewa.','Sharks existed before trees.',1,'Rekiny pojawiły się ok. 400 mln lat temu, pierwsze drzewa nieco później.','Sharks appeared about 400 million years ago, the first trees a bit later.'],
+['Kleopatra żyła bliżej lądowania na Księżycu niż budowy Wielkiej Piramidy.','Cleopatra lived closer to the Moon landing than to the building of the Great Pyramid.',1,'Piramidę zbudowano ok. 2560 r. p.n.e., Kleopatra żyła ok. 30 r. p.n.e.','The pyramid dates to about 2560 BC; Cleopatra lived around 30 BC.'],
+['Wombaty robią kupę w kształcie sześcianów.','Wombats produce cube-shaped poo.',1,'Tak kształtują ją jelita o różnej sprężystości.','Their intestines, with walls of varying stiffness, shape it that way.'],
+['Uniwersytet Oksfordzki jest starszy niż imperium Azteków.','Oxford University is older than the Aztec Empire.',1,'Nauczanie w Oksfordzie trwało już pod koniec XI w., a Tenochtitlán założono w 1325 r.','Teaching at Oxford existed by the late 11th century; Tenochtitlan was founded in 1325.'],
+['Pingwiny mają kolana.','Penguins have knees.',1,'Są ukryte pod piórami, wysoko w ciele.','They’re hidden under the feathers, high up in the body.'],
+['Flamingi są różowe przez to, co jedzą.','Flamingos are pink because of what they eat.',1,'Barwniki z alg i skorupiaków barwią ich pióra.','Pigments from algae and shrimp colour their feathers.'],
+['Najkrótsza wojna w historii trwała krócej niż godzinę.','The shortest war in history lasted less than an hour.',1,'Wojna brytyjsko-zanzibarska z 1896 r. trwała ok. 40 minut.','The Anglo-Zanzibar War of 1896 lasted about 40 minutes.'],
+['Nintendo powstało w XIX wieku.','Nintendo was founded in the 19th century.',1,'W 1889 r. jako producent kart do gry.','In 1889, as a playing-card maker.'],
+['Australia jest szersza niż Księżyc.','Australia is wider than the Moon.',1,'Australia ma ok. 4000 km szerokości, Księżyc ok. 3475 km średnicy.','Australia is about 4,000 km across; the Moon is about 3,475 km wide.'],
+['Kanada ma najdłuższą linię brzegową na świecie.','Canada has the longest coastline in the world.',1,'Dzięki tysiącom wysp ma ponad 200 tys. km wybrzeża.','Thanks to thousands of islands it has over 200,000 km of coast.'],
+['W 1947 r. w komputerze znaleziono prawdziwego owada, który psuł działanie.','In 1947 a real insect was found causing a computer fault.',1,'Ćmę przyklejono do dziennika pracy komputera Harvard Mark II.','The moth was taped into the Harvard Mark II logbook.'],
+['Leniwce potrafią wstrzymać oddech na około 40 minut.','Sloths can hold their breath for about 40 minutes.',1,'Spowalniają tętno, gdy nurkują.','They slow their heart rate when they dive.'],
+['Złota rybka pamięta tylko przez 3 sekundy.','A goldfish has a 3-second memory.',0,'Badania pokazują, że złote rybki pamiętają rzeczy przez miesiące.','Studies show goldfish remember things for months.'],
+['Wielki Mur Chiński widać gołym okiem z Księżyca.','The Great Wall of China is visible from the Moon with the naked eye.',0,'Jest za wąski — nie widać go nawet łatwo z niskiej orbity.','It’s far too narrow — it’s hard to see even from low orbit.'],
+['Byki wściekają się na widok czerwonego koloru.','Bulls are enraged by the colour red.',0,'Byki słabo rozróżniają czerwień — reagują na ruch płachty.','Bulls barely see red — they react to the cape’s movement.'],
+['Człowiek używa tylko 10% mózgu.','Humans use only 10% of their brain.',0,'Badania obrazowe pokazują aktywność w całym mózgu.','Brain scans show activity across the whole brain.'],
+['Pingwiny żyją na dziko w Arktyce.','Penguins live wild in the Arctic.',0,'Dzikie pingwiny żyją niemal wyłącznie na półkuli południowej.','Wild penguins live almost only in the Southern Hemisphere.'],
+['Strusie chowają głowę w piasek, gdy się boją.','Ostriches bury their heads in sand when scared.',0,'Kładą się nisko przy ziemi albo uciekają.','They lie flat on the ground or run away.'],
+['Napoleon był wyjątkowo niski.','Napoleon was exceptionally short.',0,'Miał ok. 1,69 m — przeciętnie jak na swoje czasy.','He was about 1.69 m — average for his time.'],
+['Piorun nigdy nie uderza dwa razy w to samo miejsce.','Lightning never strikes the same place twice.',0,'Wysokie budynki dostają pioruny wiele razy w roku.','Tall buildings get struck many times a year.'],
+['Nietoperze są ślepe.','Bats are blind.',0,'Wszystkie nietoperze widzą, a niektóre widzą całkiem dobrze.','All bats can see, some quite well.'],
+['Wikingowie nosili hełmy z rogami.','Vikings wore horned helmets.',0,'To wymysł XIX-wiecznych kostiumów teatralnych.','That’s an invention of 19th-century stage costumes.'],
+['Wielbłądy magazynują wodę w garbach.','Camels store water in their humps.',0,'W garbach jest tłuszcz.','The humps hold fat.'],
+['Krew w żyłach jest niebieska.','Blood in your veins is blue.',0,'Krew jest zawsze czerwona; żyły tylko wydają się niebieskie przez skórę.','Blood is always red; veins just look blue through skin.'],
+['Szwajcaria jest członkiem Unii Europejskiej.','Switzerland is a member of the European Union.',0,'Szwajcaria nie należy do UE — ma z nią umowy dwustronne.','Switzerland isn’t in the EU — it has bilateral agreements with it.'],
+['Najdłuższą rzeką Europy jest Dunaj.','The Danube is Europe’s longest river.',0,'Najdłuższa jest Wołga.','The Volga is the longest.'],
+['Rosja ma więcej stref czasowych niż Francja.','Russia has more time zones than France.',0,'Francja z terytoriami zamorskimi ma 12 stref, Rosja 11.','With its overseas territories France has 12, Russia 11.'],
+['Mount Everest to najwyższa góra licząc od podstawy do szczytu.','Mount Everest is the tallest mountain from base to peak.',0,'Od podstawy na dnie oceanu wyższa jest Mauna Kea.','Measured from its base on the ocean floor, Mauna Kea is taller.'],
+['Słoń to jedyny ssak, który nie potrafi skakać.','The elephant is the only mammal that can’t jump.',0,'Nie skaczą też np. leniwce czy hipopotamy.','Sloths and hippos can’t jump either, for example.']];
+
+const T={pl:{sub:'· gry na imprezę',player:'Gracz',players:'Gracze',add:'Dodaj gracza',min:'Potrzeba co najmniej 3 graczy.',board:'Tabela punktów',reset:'Wyzeruj',gameL:'Gra',setL:'Ustawienia',start:'Graj',quit:'Menu',pts:'pkt',tour:'Impreza na lodzie',
+ games:{spy:['Penspy','Wszyscy znają tajne miejsce — oprócz szpiega. Pytajcie się nawzajem i wytropcie go.'],draw:['Pendraw','Rysujesz hasło na ekranie, reszta zgaduje. Trudniejsze hasło = więcej punktów.'],mime:['Penmime','Kalambury albo opisywanie: ile haseł przekażesz w minutę?'],bluff:['Penbluff','Dziwne fakty: prawda czy ściema? Głosują wszyscy naraz.']},
+ time:'Czas',min_:'min',sec:'s',rounds:'Rundy',facts:'Pytania',mmode:'Sposób',show:'Pokazuj',desc:'Opisuj',lvl:'Hasła',lv:['łatwe','mieszane','trudne'],
+ passTo:'Przekaż urządzenie:',reveal:'Pokaż',hideNext:'Ukryj i przekaż dalej',ready:'Gotowe',
+ spyPass:'Tylko ta osoba może patrzeć na ekran.',spyYou:'Jesteś szpiegiem!',spyHint:'Nie znasz miejsca. Słuchaj pytań, nie daj się złapać i spróbuj zgadnąć, gdzie jesteście.',locIs:'Miejsce',locHint:'Zadawaj pytania tak, żeby szpieg nie domyślił się miejsca.',
+ spyTalk:'Zadawajcie sobie pytania o miejsce. Zaczyna',spyLocs:'Możliwe miejsca (stuknij, żeby skreślić)',vote:'Głosujemy',whoSpy:'Kogo oskarżacie?',spyWas:'Szpiegiem był(a)',caught:'Szpieg złapany!',lastChance:'Ostatnia szansa: czy szpieg zgadł miejsce?',yes:'Tak, zgadł',no:'Nie zgadł',spyWin:'Szpieg wygrywa rundę (+2)',groupWin:'Wszyscy oprócz szpiega dostają +1',missed:'Pudło!',nextR:'Następna runda',timeUp:'Czas minął!',
+ drawPass:'Teraz rysuje ta osoba. Reszta nie patrzy na hasło.',choose:'Wybierz hasło do narysowania',drawing:'rysuje',peek:'Przytrzymaj, żeby zobaczyć hasło',guessed:'Ktoś zgadł!',who:'Kto zgadł?',giveUp:'Pas',wordWas:'Hasło',clear:'Wyczyść',undo:'Cofnij',eraser:'Gumka',
+ mimePass:m=>m=='show'?'Pokazujesz hasła bez słów. Tylko ty patrzysz na ekran.':'Opisujesz hasła, nie używając ich (ani części). Tylko ty patrzysz na ekran.',go:'Start',ok:'Zgadnięte',skip:'Pas',whoQ:'Kto zgadł? (+1 dla obu)',turnEnd:'Koniec tury',guessedN:'Zgadnięte hasła',
+ bluffQ:'Prawda czy ściema?',tr:'Prawda',fa:'Ściema',reveal2:'Odkryj',isTrue:'To prawda!',isFalse:'To ściema!',next:'Dalej',q:'Pytanie',
+ end:'Koniec gry',thisGame:'w tej grze',again:'Jeszcze raz',menu:'Zmień grę',round:'Runda',turn:'Tura',bravo:'Brawo!',leader:'Prowadzi',
+ credit:'Gracie na jednym urządzeniu — przekazujcie je sobie. Punkty zapisują się tylko w tej przeglądarce.'},
+en:{sub:'· party games',player:'Player',players:'Players',add:'Add player',min:'You need at least 3 players.',board:'Scoreboard',reset:'Reset',gameL:'Game',setL:'Settings',start:'Play',quit:'Menu',pts:'pts',tour:'Party on the ice',
+ games:{spy:['Penspy','Everyone knows the secret place — except the spy. Question each other and catch them.'],draw:['Pendraw','Draw the word on screen, everyone else guesses. Harder word = more points.'],mime:['Penmime','Charades or describing: how many words can you get across in a minute?'],bluff:['Penbluff','Weird facts: true or bluff? Everyone votes at once.']},
+ time:'Time',min_:'min',sec:'s',rounds:'Rounds',facts:'Questions',mmode:'How',show:'Act out',desc:'Describe',lvl:'Words',lv:['easy','mixed','hard'],
+ passTo:'Pass the device to:',reveal:'Show',hideNext:'Hide and pass on',ready:'Done',
+ spyPass:'Only this person may look at the screen.',spyYou:'You are the spy!',spyHint:'You don’t know the place. Listen, don’t get caught, and try to work out where you are.',locIs:'The place',locHint:'Ask questions so the spy can’t work out the place.',
+ spyTalk:'Ask each other questions about the place. Starting:',spyLocs:'Possible places (tap to cross out)',vote:'Vote now',whoSpy:'Who do you accuse?',spyWas:'The spy was',caught:'Spy caught!',lastChance:'Last chance: did the spy guess the place?',yes:'Yes, guessed it',no:'No',spyWin:'The spy wins the round (+2)',groupWin:'Everyone except the spy gets +1',missed:'Wrong!',nextR:'Next round',timeUp:'Time’s up!',
+ drawPass:'This person draws now. Nobody else looks at the word.',choose:'Pick a word to draw',drawing:'is drawing',peek:'Hold to see the word',guessed:'Someone got it!',who:'Who guessed?',giveUp:'Pass',wordWas:'The word',clear:'Clear',undo:'Undo',eraser:'Eraser',
+ mimePass:m=>m=='show'?'Act the words out without speaking. Only you look at the screen.':'Describe the words without saying them (or any part). Only you look at the screen.',go:'Start',ok:'Got it',skip:'Pass',whoQ:'Who guessed? (+1 for both)',turnEnd:'Turn over',guessedN:'Words guessed',
+ bluffQ:'True or bluff?',tr:'True',fa:'Bluff',reveal2:'Reveal',isTrue:'It’s true!',isFalse:'It’s a bluff!',next:'Next',q:'Question',
+ end:'Game over',thisGame:'this game',again:'Play again',menu:'Change game',round:'Round',turn:'Turn',bravo:'Nice!',leader:'Leading',
+ credit:'Play on one device — pass it around. Scores are saved in this browser only.'}};
+const ICON={spy:'<path d="M3 11h18M5 11l2-6h10l2 6"/><circle cx="8" cy="16" r="3"/><circle cx="16" cy="16" r="3"/><path d="M11 16h2"/>',draw:'<path d="M15 4l5 5L9 20H4v-5z"/><path d="M13 6l5 5"/>',mime:'<circle cx="12" cy="5" r="2.5"/><path d="M12 8v7M6 10l6 2 6-4M9 22l3-7 3 7"/>',bluff:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h0"/>'};
+const DECO={spy:'<path d="M2 15h30l-4-11H6z"/><circle cx="10" cy="24" r="5" fill="none" stroke-width="2.5"/><circle cx="24" cy="24" r="5" fill="none" stroke-width="2.5"/>',draw:'<path d="M22 3l9 9L13 30H4v-9z"/>',mime:'<path d="M4 6c6-4 20-4 26 0v8c0 10-6 18-13 18S4 24 4 14z"/>',bluff:'<path d="M17 2l4 10h11l-9 7 3 11-9-7-9 7 3-11-9-7h11z"/>'};
+const MC={spy:'#a9b4d8',draw:'#f5a3bf',mime:'#f7c08a',bluff:'#c7b3f2'};
+const SKY={home:['#d8ecff','#fde8f1'],spy:['#8e86c2','#e9cbe0'],draw:['#d6f0ff','#fff6e3'],mime:['#ffe2c6','#fff3ea'],bluff:['#ebe0ff','#fdf0ff']};
+
+let lang=st.get('lang','pl'),game=st.get('game','spy');if(!MC[game])game='spy';
+let players=st.get('players',['','','','','']);if(!st.get('v2',0)){while(players.length<5)players.push('');st.set('players',players);st.set('v2',1)}let score=st.get('score',{});
+const O=Object.assign({spyT:5,drawT:80,drawR:1,mimeT:60,mimeM:'show',mimeL:1,bluffN:10},st.get('opts',{}));
+let R=null,view=null,tmr=null;
+const t=()=>T[lang];const li=lang=>lang=='pl'?0:1;const tx=a=>a[li(lang)];
+const P=()=>players.map((n,i)=>({i,name:n.trim()||t().player+' '+(i+1),color:COLORS[i%COLORS.length]}));
+const sc=i=>score[i]||0;
+function addPts(i,n){score[i]=sc(i)+n;if(R&&R.gain)R.gain[i]=(R.gain[i]||0)+n;st.set('score',score);pengs()}
+function saveO(){st.set('opts',O)}
+
+/* ---------- scene ---------- */
+function city(){const F=['#f4a6a6','#f7d58b','#9fdcc8','#a7c7f2','#f5b3d0','#c7b3f2'];
+ const bunt=(x0,x1,y,sag)=>{let s=`<path d="M${x0} ${y} Q${(x0+x1)/2} ${y+sag} ${x1} ${y}" stroke="#8a93a6" stroke-width="1.1" fill="none"/>`;const n=Math.round((x1-x0)/20);for(let k=1;k<n;k++){const u=k/n,x=x0+(x1-x0)*u,yy=y+2*sag*u*(1-u);s+=`<path d="M${x-6} ${yy} L${x+6} ${yy} L${x} ${yy+12}Z" fill="${F[k%6]}"/><path d="M${x-6} ${yy} L${x} ${yy+12} L${x-2} ${yy}Z" fill="#fff" opacity=".25"/>`}return s};
+ let lights='';for(let k=0;k<22;k++){const x=10+k*37,y=100+Math.sin(k/21*Math.PI)*9;lights+=`<path d="M${x} ${y-3} v2" stroke="#8a93a6" stroke-width="1"/><circle class="lt" cx="${x}" cy="${y+1}" r="6" fill="${F[k%6]}" opacity=".3" style="animation-delay:${-k*.27}s"/><circle cx="${x}" cy="${y+1}" r="2.6" fill="${F[k%6]}"/><circle cx="${x-.8}" cy="${y}" r=".8" fill="#fff"/>`}
+ const fw=(x,y,c,d)=>`<g class="fw" style="transform-origin:${x}px ${y}px;animation-delay:${d}s">${[...Array(12)].map((_,i)=>{const a=i/12*Math.PI*2;return `<path d="M${x+Math.cos(a)*6} ${y+Math.sin(a)*6} L${x+Math.cos(a)*16} ${y+Math.sin(a)*16}" stroke="${c}" stroke-width="1.6" stroke-linecap="round"/><circle cx="${x+Math.cos(a)*19}" cy="${y+Math.sin(a)*19}" r="1.2" fill="${c}"/>`}).join('')}</g>`;
+ const aud=[338,352,366,380,420,434,448,462].map((x,i)=>`<g transform="translate(${x} ${147-(i%2)*2})"><ellipse cx="0" cy="-6" rx="5" ry="7" fill="#9aa3b5"/><ellipse cx="0" cy="-4.5" rx="3" ry="4.5" fill="#eef1f6"/><circle cx="-1.4" cy="-9" r=".7" fill="#3d4450"/><circle cx="1.4" cy="-9" r=".7" fill="#3d4450"/>${i%3==0?`<path d="M-4 -10 l-3 -6 M4 -10 l3 -6" stroke="#9aa3b5" stroke-width="1.6" stroke-linecap="round"/>`:''}</g>`).join('');
+ const blocks=(cx,cy,r)=>{let s='';for(let k=1;k<4;k++){const yy=cy-r*k/4,hw=Math.sqrt(r*r-(r*k/4)**2);s+=`<path d="M${cx-hw} ${yy} H${cx+hw}" stroke="#d6e3ee" stroke-width="1"/>`}for(let k=0;k<4;k++){const yy=cy-r*(k+.5)/4,hw=Math.sqrt(r*r-(r*(k+.5)/4)**2);for(let j=-2;j<=2;j++){const xx=cx+j*hw/2.5+(k%2)*hw/5;if(Math.abs(xx-cx)<hw-3)s+=`<path d="M${xx} ${yy-r/8} v${r/4}" stroke="#d6e3ee" stroke-width="1"/>`}}return s};
+ return `<g opacity=".38"><path d="M0 64 Q150 26 300 52 T600 34 T800 52 V70 Q600 54 400 74 T0 84Z" fill="#c7f0e4"/><path d="M90 44 Q260 12 420 38 T780 26 V38 Q600 42 420 52 T90 58Z" fill="#e3d4ff"/></g>
+${fw(250,40,'#f5b3d0',0)}${fw(600,30,'#a7c7f2',-1.4)}${fw(110,60,'#f7d58b',-2.3)}
+<path d="M0 112 L60 84 L110 98 L180 62 L250 92 L320 74 L380 96 L450 66 L520 94 L600 70 L680 92 L740 78 L800 96 V200 H0Z" fill="#e7eef8"/>
+<path d="M180 62 L250 92 L210 92Z M450 66 L520 94 L476 94Z M600 70 L680 92 L640 92Z M60 84 L110 98 L80 98Z" fill="#dbe4f1"/>
+<g fill="#fff"><path d="M180 62 l-12 12 8 -2 6 6 8 -8 4 2Z"/><path d="M450 66 l-12 12 8 -2 6 6 8 -8 4 2Z"/><path d="M600 70 l-11 11 7 -2 6 6 7 -7 4 2Z"/><path d="M60 84 l-8 8 5 -1 4 4 5 -5 3 1Z"/></g>
+<path d="M0 130 Q120 112 240 126 T480 122 T800 126 V200 H0Z" fill="#eef4fb"/>
+<g><rect x="150" y="96" width="74" height="34" fill="#dfeaf6"/><rect x="146" y="78" width="18" height="52" fill="#e8f0f9"/><rect x="210" y="78" width="18" height="52" fill="#e8f0f9"/><rect x="178" y="68" width="18" height="62" fill="#eef4fb"/>
+${[146,151,156,161,210,215,220,225,178,183,188,193].map((x,i)=>`<rect x="${x}" y="${i>7?64:74}" width="3" height="4" fill="${i>7?'#eef4fb':'#e8f0f9'}"/>`).join('')}
+<path d="M155 78 V66 M219 78 V66 M187 68 V54" stroke="#b9c3d3" stroke-width="1"/><path d="M155 66 l8 2.5 -8 2.5Z" fill="#f5b3d0"/><path d="M219 66 l8 2.5 -8 2.5Z" fill="#a7c7f2"/><path d="M187 54 l9 3 -9 3Z" fill="#f7d58b"/>
+<path d="M181 130 v-12 q6 -7 12 0 v12Z" fill="#c9d8ea"/><rect x="152" y="88" width="5" height="7" rx="2.5" fill="#c9d8ea"/><rect x="216" y="88" width="5" height="7" rx="2.5" fill="#c9d8ea"/><rect x="184" y="80" width="5" height="7" rx="2.5" fill="#fff3d0"/></g>
+${lights}
+<g><path d="M40 150 Q40 104 90 104 Q140 104 140 150Z" fill="#fbfdff" stroke="#d6e3ee"/>${blocks(90,150,46)}<path d="M74 150 V134 Q74 122 90 122 Q106 122 106 134 V150Z" fill="#f2f7fc" stroke="#d6e3ee"/><path d="M80 150 V138 Q80 128 90 128 Q100 128 100 138 V150Z" fill="#ffe4b0"/><path d="M84 150 V140 Q84 133 90 133 Q96 133 96 140 V150Z" fill="#ffd38a"/>
+<path d="M58 118 Q90 98 122 118" stroke="#8a93a6" stroke-width=".8" fill="none"/>${[64,74,84,96,106,116].map((x,i)=>`<circle class="lt" cx="${x}" cy="${117-Math.sin((x-58)/64*Math.PI)*12}" r="2" fill="${F[i%6]}" style="animation-delay:${-i*.4}s"/>`).join('')}</g>
+<g><path d="M300 128 V40 M306 128 V40 M494 128 V40 M500 128 V40" stroke="#b9c3d3" stroke-width="2"/>${[...Array(11)].map((_,i)=>`<path d="M300 ${44+i*8} L306 ${48+i*8} M494 ${44+i*8} L500 ${48+i*8}" stroke="#c9d1de" stroke-width="1"/>`).join('')}
+<rect x="296" y="38" width="208" height="7" fill="#c9d1de"/>${[...Array(26)].map((_,i)=>`<path d="M${298+i*8} 38.5 l4 6" stroke="#b9c3d3" stroke-width=".8"/>`).join('')}
+<rect x="306" y="56" width="188" height="72" fill="#faf7ff"/>${[...Array(9)].map((_,i)=>`<rect x="${314+i*21}" y="70" width="10" height="58" fill="#f3eefe"/>`).join('')}
+<path d="M300 46 h200 v12 h-200z" fill="#c7b3f2"/><text x="400" y="55.3" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" font-size="7.5" fill="#3d3566" letter-spacing="2.5">PENPARTY</text>
+<path d="M306 58 Q336 92 316 128 H306Z" fill="#f4a6a6"/><path d="M312 64 Q330 94 314 126 M318 62 Q330 90 322 120" stroke="#e48f95" stroke-width="1.2" fill="none"/><path d="M494 58 Q464 92 484 128 H494Z" fill="#f4a6a6"/><path d="M488 64 Q470 94 486 126 M482 62 Q470 90 478 120" stroke="#e48f95" stroke-width="1.2" fill="none"/>
+<path d="M306 58 ${[...Array(10)].map((_,i)=>`Q${315.4+i*18.8} 66 ${324.8+i*18.8} 58`).join(' ')} V58Z" fill="#f4a6a6"/><path d="M306 58 H494" stroke="#e48f95" stroke-width="1.5"/>
+<path d="M400 58 V68" stroke="#9aa3b5"/><circle cx="400" cy="76" r="8" fill="#dfe5ef"/>${[-6,-2,2,6].map(dx=>[-5,-1,3].map(dy=>`<rect x="${400+dx-1.4}" y="${76+dy-1.4}" width="2.8" height="2.8" fill="${(dx+dy)%4?'#fff':'#c9d1de'}"/>`).join('')).join('')}<path d="M392 76 a8 8 0 0 0 16 0" fill="#000" opacity=".06"/>
+${[[386,66],[414,70],[392,88],[410,86]].map(([x,y],i)=>`<path class="lt" d="M${x} ${y-3} l.8 2.2 2.2 .8 -2.2 .8 -.8 2.2 -.8 -2.2 -2.2 -.8 2.2 -.8z" fill="#fff" style="animation-delay:${-i*.6}s"/>`).join('')}
+<g class="spot" style="transform-origin:336px 48px"><path d="M336 52 L310 128 L362 128Z" fill="url(#beam)"/></g><g class="spot" style="transform-origin:464px 48px;animation-delay:-2.5s"><path d="M464 52 L438 128 L490 128Z" fill="url(#beam)"/></g>
+<rect x="331" y="45" width="10" height="8" rx="2" fill="#6b7385"/><rect x="459" y="45" width="10" height="8" rx="2" fill="#6b7385"/>
+<rect x="290" y="126" width="220" height="5" fill="#fff"/><rect x="290" y="131" width="220" height="19" fill="#e9e1fa"/>${[...Array(10)].map((_,i)=>`<path d="M${290+i*22} 131 v19" stroke="#ddd2f4" stroke-width="1"/>`).join('')}
+${[...Array(9)].map((_,i)=>`<circle cx="${302+i*24.5}" cy="129" r="1.8" fill="#fff3c2"/>`).join('')}
+<path d="M384 150 h32 v-4 h-28 v-4 h24" fill="none" stroke="#d6cdee" stroke-width="2"/>${aud}</g>
+<g><rect x="230" y="134" width="50" height="3" fill="#e6dccd"/><path d="M226 134 h58 v6 ${[...Array(6)].map((_,i)=>`q-${4.8} 4 -${9.66} 0`).join(' ')}Z" fill="#fde8f1"/><path d="M234 140 V150 M276 140 V150" stroke="#cdbba6" stroke-width="2.2"/>
+<rect x="244" y="122" width="22" height="12" rx="2" fill="#f5b3d0"/><rect x="248" y="113" width="14" height="9" rx="2" fill="#fbe1ec"/><path d="M244 125 q2.75 3 5.5 0 t5.5 0 t5.5 0 t5.5 0" stroke="#fff" stroke-width="1.6" fill="none"/>${[251,255,259].map(x=>`<rect x="${x-.7}" y="107" width="1.4" height="6" fill="#a7c7f2"/><path class="lt" d="M${x} 103 q2 2.5 0 4 q-2 -1.5 0 -4Z" fill="#f7d58b"/>`).join('')}
+<path d="M232 134 l2 -6 h6 l2 6Z" fill="#c7b3f2"/><circle cx="237" cy="126.5" r="3" fill="#fff6f9"/><path d="M268 134 l2 -6 h6 l2 6Z" fill="#9fdcc8"/><circle cx="273" cy="126.5" r="3" fill="#fff6f9"/><circle cx="273" cy="125" r="1" fill="#f4a6a6"/></g>
+<g><rect x="604" y="120" width="74" height="30" rx="3" fill="#dfe7f3"/><rect x="604" y="120" width="74" height="4" fill="#c7b3f2"/><rect x="610" y="114" width="62" height="7" rx="2" fill="#6b7385"/><circle cx="624" cy="117.5" r="4" fill="#3d4450"/><circle cx="624" cy="117.5" r="1" fill="#9fdcc8"/><circle cx="658" cy="117.5" r="4" fill="#3d4450"/><circle cx="658" cy="117.5" r="1" fill="#f5b3d0"/><path d="M636 114 l3 -9 h6 l3 9Z" fill="#9aa3b5"/>${[...Array(8)].map((_,i)=>`<rect class="lt" x="${610+i*8.5}" y="130" width="5" height="2.4" rx="1" fill="${F[i%6]}" style="animation-delay:${-i*.25}s"/>`).join('')}
+${[586,682].map(x=>`<rect x="${x}" y="108" width="18" height="42" rx="3" fill="#6b7385"/><circle cx="${x+9}" cy="118" r="5" fill="#535a6a"/><circle cx="${x+9}" cy="118" r="2" fill="#9aa3b5"/><circle cx="${x+9}" cy="136" r="7" fill="#535a6a"/><circle cx="${x+9}" cy="136" r="2.6" fill="#9aa3b5"/>`).join('')}</g>
+<g><rect x="530" y="134" width="20" height="16" fill="#a7c7f2"/><rect x="538" y="134" width="4" height="16" fill="#fff"/><rect x="530" y="140" width="20" height="3" fill="#fff"/><rect x="548" y="140" width="14" height="10" fill="#f5b3d0"/><rect x="553.5" y="140" width="3" height="10" fill="#fff"/><rect x="534" y="124" width="12" height="10" fill="#f7d58b"/><rect x="538.5" y="124" width="3" height="10" fill="#fff"/><path d="M540 124 q-5 -5 -1 -6 q1 0 1 6 q0 -6 1 -6 q4 1 -1 6" fill="none" stroke="#fff" stroke-width="1.4"/></g>
+<g><path d="M566 150 q-2 -14 8 -20 q-8 -8 0 -14 q8 6 0 14 q10 6 8 20Z" fill="#e3f1fb" stroke="#c9dcec"/><path d="M570 130 q4 -3 8 0" stroke="#fff" stroke-width="1.4" fill="none"/></g>
+<g><circle cx="730" cy="141" r="11" fill="#fbfdff" stroke="#d6e3ee"/><circle cx="730" cy="124" r="8" fill="#fbfdff" stroke="#d6e3ee"/><circle cx="727" cy="122.5" r="1" fill="#3d4450"/><circle cx="733" cy="122.5" r="1" fill="#3d4450"/><path d="M730 125 l5 1.2 -5 1.2Z" fill="#f4b04f"/><path d="M722 131 q8 4 16 0" stroke="#9fdcc8" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M724 117 L730 103 L736 117Z" fill="#c7b3f2"/><circle cx="730" cy="103" r="2" fill="#fff6d6"/><circle cx="730" cy="138" r="1" fill="#3d4450"/><circle cx="730" cy="143" r="1" fill="#3d4450"/><path d="M719 136 l-8 -6 M741 136 l8 -7" stroke="#a0896c" stroke-width="1.4" stroke-linecap="round"/></g>
+<g>${[[752,92,'#f4a6a6',150],[766,84,'#c7b3f2',150],[778,96,'#9fdcc8',150],[760,72,'#f7d58b',150]].map(([x,y,c])=>`<path d="M${x} ${y+11} Q${x+4} ${y+40} 766 150" stroke="#9aa3b5" stroke-width=".8" fill="none"/><ellipse cx="${x}" cy="${y}" rx="8.5" ry="10.5" fill="${c}"/><path d="M${x-1.5} ${y+10.4} l1.5 2.4 1.5 -2.4Z" fill="${c}"/><ellipse cx="${x-3}" cy="${y-4}" rx="2" ry="3.2" fill="#fff" opacity=".55"/>`).join('')}</g>
+<use href="#spine" x="18" y="154"/><use href="#spine" x="132" y="152"/><use href="#spine" x="790" y="156"/>
+${bunt(200,600,2,30)}
+<path d="M0 150 Q200 143 400 150 T800 147 V200 H0Z" fill="#f4f8fc"/><path d="M0 150 Q200 143 400 150 T800 147" stroke="#fff" stroke-width="3" fill="none"/>
+<g fill="#fff" opacity=".9"><ellipse cx="140" cy="176" rx="40" ry="2.2"/><ellipse cx="470" cy="184" rx="60" ry="2.4"/><ellipse cx="700" cy="172" rx="34" ry="2"/></g>
+<path d="M60 168 H210 M300 186 H380 M440 176 H640 M700 190 H770" stroke="#e1eaf3" stroke-width="2.5" stroke-linecap="round"/>
+${[[90,172,0],[180,186,1],[260,166,2],[350,178,3],[520,190,4],[610,168,5],[660,184,0],[760,178,2],[30,186,4],[420,170,1]].map(([x,y,k])=>`<rect x="${x}" y="${y}" width="4" height="2.4" rx=".6" fill="${F[k]}" transform="rotate(${(x*7)%60-30} ${x} ${y})"/>`).join('')}`}
+$('#city').innerHTML=city();
+function sky(k){$('#s1').setAttribute('stop-color',SKY[k][0]);$('#s2').setAttribute('stop-color',SKY[k][1]);const night=k=='spy';$('#sun').style.opacity=night?0:1;$('#moon').style.opacity=night?1:0;$('#clouds').style.opacity=night?.25:1}
+function pengs(){const ps=P(),mx=Math.max(8,...ps.map(p=>sc(p.i))),top=Math.max(...ps.map(p=>sc(p.i)));
+ $('#pengs').innerHTML=ps.map((p,k)=>{const n=ps.length,x=7+k*5+(sc(p.i)/mx)*(78-n*5),lane=k%3;return `<div class="pg" style="--pc:${p.color};left:${x}%;bottom:${4+lane*5}%;z-index:${10-lane}">${sc(p.i)?`<i>${sc(p.i)}</i>`:''}<b>${esc(p.name)}</b>${PENG(p.color,top>0&&sc(p.i)==top)}</div>`}).join('')}
+function acc(sec,total){const a=$('#acc');let s='';
+ if(sec!=null){const f=Math.max(0,sec/total),Rr=24,C=2*Math.PI*Rr;s=`<div class="watch${sec<=10?' low':''}"><svg viewBox="0 0 60 66"><rect x="25" y="0" width="10" height="6" rx="2" fill="#3d4450"/><path d="M47 12 l5 -5" stroke="#3d4450" stroke-width="3" stroke-linecap="round"/><circle cx="30" cy="36" r="28" fill="#fff" stroke="#3d4450" stroke-width="3"/><circle cx="30" cy="36" r="${Rr}" fill="none" stroke="#eef1f5" stroke-width="6"/><circle cx="30" cy="36" r="${Rr}" fill="none" stroke="${sec<=10?'#e5484d':MC[game]}" stroke-width="6" stroke-dasharray="${C*f} ${C}" transform="rotate(-90 30 36)" stroke-linecap="round"/><text x="30" y="42" text-anchor="middle" font-size="${sec>=100?13:17}" font-weight="700" fill="#14171c" font-family="Inter">${sec>=60&&game=='spy'?Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'):sec}</text></svg></div>`}
+ else if(R)s=`<div class="apill" style="--mc:${MC[game]}"><svg viewBox="0 0 24 24">${ICON[game]}</svg>${t().games[game][0]}</div>`;
+ a.innerHTML=s}
+function label(txt){const L=t();if(!R){$('#dm').textContent='Penparty';const ps=P(),top=Math.max(...ps.map(p=>sc(p.i)));const ld=ps.filter(p=>top>0&&sc(p.i)==top);$('#bname').textContent=ld.length?L.leader+': '+ld.map(p=>p.name).join(', ')+' · '+top+' '+L.pts:L.tour}else{$('#dm').textContent=L.games[game][0];$('#bname').textContent=txt||''}}
+function flash(txt){const f=$('#flash');f.textContent=txt;f.classList.add('on');setTimeout(()=>f.classList.remove('on'),650)}
+function confetti(n=40){const w=$('#wx'),c=['#f4a6a6','#f7d58b','#9fdcc8','#a7c7f2','#f5b3d0','#c7b3f2'];let s='';for(let k=0;k<n;k++)s+=`<i style="left:${Math.random()*100}%;background:${c[k%6]};--dx:${(Math.random()*80-40)|0}px;animation-duration:${1.6+Math.random()*1.6}s;animation-delay:${Math.random()*.5}s"></i>`;w.innerHTML=s;clearTimeout(confetti.t);confetti.t=setTimeout(()=>w.innerHTML='',3800)}
+function timer(sec,onTick,onEnd){clearInterval(tmr);R.left=sec;R.total=sec;acc(sec,sec);tmr=setInterval(()=>{R.left--;acc(R.left,R.total);onTick&&onTick();if(R.left<=0){clearInterval(tmr);tmr=null;onEnd()}},1000)}
+function stop(){clearInterval(tmr);tmr=null}
+const fmtT=s=>s>=60?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):String(s);
+const pchip=(p,on,attr='data-p')=>`<button type="button" class="pchip${on?' on':''}" ${attr}="${p.i}" style="--pc:${p.color}"><i></i>${esc(p.name)}</button>`;
+const metaH=txt=>`<div class="meta"><span>${t().games[game][0]}${txt?' · '+txt:''}</span><button type="button" class="quit" id="qt">${t().quit}</button></div>`;
+function bindQuit(){const q=$('#qt');if(q)q.onclick=home}
+
+/* ---------- home ---------- */
+function home(){stop();R=null;view=home;sky('home');pengs();acc();label();const L=t(),ps=P();
+ const opts={spy:[[L.time,'spyT',[3,5,8].map(v=>[v,v+' '+L.min_])]],draw:[[L.time,'drawT',[60,80,120].map(v=>[v,v+' '+L.sec])],[L.rounds,'drawR',[1,2,3].map(v=>[v,v])]],mime:[[L.mmode,'mimeM',[['show',L.show],['desc',L.desc]]],[L.time,'mimeT',[45,60,90].map(v=>[v,v+' '+L.sec])],[L.lvl,'mimeL',[0,1,2].map(v=>[v,L.lv[v]])]],bluff:[[L.facts,'bluffN',[10,20,FACTS.length].map(v=>[v,v])]]}[game];
+ const top=Math.max(1,...ps.map(p=>sc(p.i)));
+ stage.innerHTML=`<div><div class="row" style="justify-content:space-between;margin-bottom:8px"><p class="lbl" style="margin:0">${L.players} · ${ps.length}</p>${players.length<10?`<button type="button" class="chip" id="add">+ ${L.add}</button>`:''}</div>
+ <div class="plist">${ps.map(p=>`<div class="pin" style="--pc:${p.color}"><i></i><input type="text" value="${esc(players[p.i])}" placeholder="${esc(L.player+' '+(p.i+1))}" data-n="${p.i}" aria-label="${esc(L.player+' '+(p.i+1))}" maxlength="18" autocomplete="off">${players.length>3?`<button type="button" data-x="${p.i}" aria-label="×">×</button>`:''}</div>`).join('')}</div></div>
+ <div><p class="lbl">${L.gameL}</p><div class="modes">${Object.keys(L.games).map(g=>`<button type="button" class="mode${g==game?' on':''}" data-g="${g}" style="--mc:${MC[g]}"><svg class="deco" viewBox="0 0 34 34" aria-hidden="true">${DECO[g]}</svg><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[g]}</svg></span><b>${L.games[g][0]}</b><small>${L.games[g][1]}</small></button>`).join('')}</div></div>
+ <div class="row" style="gap:18px;align-items:flex-start">${opts.map(([lab,k,vals])=>`<div><p class="lbl">${lab}</p><div class="chips">${vals.map(([v,txt])=>`<button type="button" class="chip${O[k]==v?' on':''}" data-o="${k}" data-v="${v}">${txt}</button>`).join('')}</div></div>`).join('')}</div>
+ <div class="row act"><button type="button" class="go" id="go" style="--mc:${MC[game]}">${L.start} →</button></div>
+ <div><div class="row" style="justify-content:space-between;margin-bottom:8px"><p class="lbl" style="margin:0">${L.board}</p><button type="button" class="quit" id="rs">${L.reset}</button></div>
+ <div class="board">${ps.slice().sort((a,b)=>sc(b.i)-sc(a.i)).map(p=>`<div class="brow" style="--pc:${p.color}"><i></i><span>${esc(p.name)}</span><div class="tr"><b style="width:${sc(p.i)/top*100}%"></b></div><em>${sc(p.i)}</em></div>`).join('')}</div></div>`;
+ stage.querySelectorAll('[data-n]').forEach(inp=>inp.oninput=()=>{players[+inp.dataset.n]=inp.value;st.set('players',players);pengs();label()});
+ stage.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const i=+b.dataset.x;players.splice(i,1);const ns={};Object.keys(score).forEach(k=>{k=+k;if(k<i)ns[k]=score[k];else if(k>i)ns[k-1]=score[k]});score=ns;st.set('score',score);st.set('players',players);home()});
+ const ad=$('#add');if(ad)ad.onclick=()=>{players.push('');st.set('players',players);home();const ins=stage.querySelectorAll('[data-n]');ins[ins.length-1].focus()};
+ stage.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{game=b.dataset.g;st.set('game',game);home()});
+ stage.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const v=b.dataset.v;O[b.dataset.o]=isNaN(+v)?v:+v;saveO();home()});
+ $('#rs').onclick=()=>{score={};st.set('score',score);home()};
+ $('#go').onclick=()=>{if(P().length<3)return;({spy:spyStart,draw:drawStart,mime:mimeStart,bluff:bluffStart})[game]()}}
+
+function pass(p,txt,btn,cb){view=()=>pass(p,txt,btn,cb);const L=t();
+ stage.innerHTML=`${metaH(R.head||'')}<div class="pass">${PENG(p.color)}<p class="ask">${L.passTo}</p><p class="big"><span class="nm" style="--pc:${p.color}">${esc(p.name)}</span></p><p class="ask" style="max-width:440px">${txt}</p><div class="row act" style="width:100%;justify-content:center"><button type="button" class="go" id="rv" style="--mc:${MC[game]}">${btn||L.reveal} →</button></div></div>`;bindQuit();$('#rv').onclick=cb;$('#rv').focus({preventScroll:true})}
+
+function finish(){stop();view=finish;const L=t(),ps=P();const top=Math.max(1,...ps.map(p=>sc(p.i)));confetti(60);flash(L.bravo);label(L.end);acc();
+ stage.innerHTML=`${metaH(L.end)}<p class="big">${L.end}</p>
+ <div class="board">${ps.slice().sort((a,b)=>sc(b.i)-sc(a.i)).map(p=>`<div class="brow" style="--pc:${p.color}"><i></i><span>${esc(p.name)}</span><div class="tr"><b style="width:${sc(p.i)/top*100}%"></b></div><em>${sc(p.i)}</em></div>${R.gain[p.i]?`<div style="margin:-4px 0 4px 32px"><small style="color:var(--ok);font-weight:600">+${R.gain[p.i]} ${L.pts} ${L.thisGame}</small></div>`:''}`).join('')}</div>
+ <div class="row act"><button type="button" class="go" id="ag" style="--mc:${MC[game]}">${L.again}</button><button type="button" class="ghost" id="mn">${L.menu}</button></div>`;
+ bindQuit();$('#ag').onclick=()=>({spy:spyStart,draw:drawStart,mime:mimeStart,bluff:bluffStart})[game]();$('#mn').onclick=home}
+
+/* ---------- Penspy ---------- */
+function spyStart(){const ps=P();R={gain:{},loc:pick(LOCS),spy:pick(ps).i,k:0,x:[],first:pick(ps).i};sky('spy');acc();spyNext()}
+function spyNext(){const ps=P(),L=t();R.head='';label((R.k+1)+'/'+ps.length);if(R.k>=ps.length)return spyTalk();const p=ps[R.k];pass(p,L.spyPass,null,()=>spyShow(p))}
+function spyShow(p){view=()=>spyShow(p);const L=t(),isSpy=p.i==R.spy;
+ stage.innerHTML=`${metaH()}<div class="reveal" style="--mc:${isSpy?'#f4a6a6':MC.spy}">${isSpy?`<span class="tag">${L.spyYou}</span><p class="big">${L.spyYou}</p><p class="ask" style="max-width:440px">${L.spyHint}</p>`:`<span class="tag">${L.locIs}</span><p class="big">${esc(tx(R.loc))}</p><p class="ask" style="max-width:440px">${L.locHint}</p>`}</div><div class="row act" style="justify-content:center"><button type="button" class="go" id="nx" style="--mc:${MC.spy}">${L.hideNext} →</button></div>`;
+ bindQuit();$('#nx').onclick=()=>{R.k++;spyNext()}}
+function spyTalk(){view=spyTalk;const L=t(),ps=P(),f=ps.find(p=>p.i==R.first);label(L.games.spy[0]);
+ const draw=()=>{stage.innerHTML=`${metaH()}<p class="ask">${L.spyTalk}</p><p class="q"><span class="nm" style="--pc:${f.color}">${esc(f.name)}</span></p><div class="tbig" id="tl">${fmtT(R.left??O.spyT*60)}</div>
+ <div><p class="lbl">${L.spyLocs}</p><div class="locs">${LOCS.map((l,i)=>`<span data-l="${i}" class="${R.x.includes(i)?'x':''}">${esc(tx(l))}</span>`).join('')}</div></div>
+ <div class="row act"><button type="button" class="go" id="vt" style="--mc:${MC.spy}">${L.vote} →</button></div>`;bindQuit();
+ stage.querySelectorAll('[data-l]').forEach(s=>s.onclick=()=>{const i=+s.dataset.l;R.x=R.x.includes(i)?R.x.filter(v=>v!=i):[...R.x,i];s.classList.toggle('x')});$('#vt').onclick=()=>{stop();spyVote()}};
+ draw();view=draw;if(!tmr&&R.left==null)timer(O.spyT*60,()=>{const e=$('#tl');if(e){e.textContent=fmtT(R.left);e.classList.toggle('low',R.left<=30)}},()=>{flash(L.timeUp);spyVote()})}
+function spyVote(){view=spyVote;stop();acc();const L=t(),ps=P();
+ stage.innerHTML=`${metaH()}<p class="q">${L.whoSpy}</p><div class="chips">${ps.map(p=>pchip(p,false)).join('')}</div>`;bindQuit();
+ stage.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>spyResult(+b.dataset.p))}
+function spyResult(acc_){view=()=>spyResult(acc_);const L=t(),ps=P(),spy=ps.find(p=>p.i==R.spy),ok=acc_==R.spy;
+ const reveal=`<div class="reveal" style="--mc:#f4a6a6"><span class="tag">${L.spyWas}</span><p class="big"><span class="nm" style="--pc:${spy.color}">${esc(spy.name)}</span></p><p class="ask">${L.locIs}: <b style="color:var(--ink)">${esc(tx(R.loc))}</b></p></div>`;
+ if(R.done!=null)return spyDone();
+ if(ok){stage.innerHTML=`${metaH()}${reveal}<div class="res g"><b>${L.caught}</b> ${L.lastChance}</div><div class="row act"><button type="button" class="go" style="--mc:#f4a6a6" id="ys">${L.yes}</button><button type="button" class="ghost" id="nn">${L.no}</button></div>`;
+  bindQuit();$('#ys').onclick=()=>{R.done='spy';addPts(R.spy,2);spyDone()};$('#nn').onclick=()=>{R.done='group';ps.forEach(p=>{if(p.i!=R.spy)addPts(p.i,1)});confetti();spyDone()}}
+ else{R.done='spy';addPts(R.spy,2);flash(L.missed);spyDone()}
+ function spyDone(){view=spyDone;stage.innerHTML=`${metaH()}${reveal}<div class="res ${R.done=='group'?'g':'r'}"><b>${R.done=='group'?L.groupWin:L.spyWin}</b></div><div class="row act"><button type="button" class="go" id="nr" style="--mc:${MC.spy}">${L.nextR} →</button><button type="button" class="ghost" id="fn">${L.end}</button></div>`;
+  bindQuit();$('#nr').onclick=()=>{const g=R.gain;spyStart();R.gain=g};$('#fn').onclick=finish}}
+
+/* ---------- Pendraw ---------- */
+function drawStart(){R={gain:{},round:1,k:0,order:shuf(P().map(p=>p.i))};sky('draw');acc();drawTurn()}
+function drawTurn(){const L=t();if(R.k>=R.order.length){R.round++;R.k=0;if(R.round>O.drawR)return finish()}
+ const p=P().find(x=>x.i==R.order[R.k]);R.drawer=p;R.head=L.round+' '+R.round+'/'+O.drawR;label(R.head+' · '+p.name+' '+L.drawing);
+ R.opts=[0,1,2].map(lv=>({w:pick(WORDS[lv]),pts:lv+1}));pass(p,L.drawPass,null,drawChoose)}
+function drawChoose(){view=drawChoose;const L=t();stage.innerHTML=`${metaH(R.head)}<p class="q">${L.choose}</p><div class="wcards">${R.opts.map((o,i)=>`<button type="button" class="wcard" data-w="${i}" style="--mc:${MC.draw}"><b>${esc(tx(o.w))}</b><small>${L.lv[o.pts==1?0:o.pts==2?1:2]} · +${o.pts} ${L.pts}</small></button>`).join('')}</div>`;
+ bindQuit();stage.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{R.word=R.opts[+b.dataset.w];R.strokes=[];R.col='#2b2f36';R.sz=4;R.left=null;drawBoard()})}
+function drawBoard(){view=drawBoard;const L=t(),ps=P();const cols=['#2b2f36','#e8838f','#7fa8e6','#7cc9ad','#f2b46b','#ad93e6','#f29ac0','#b08d6a'];
+ stage.innerHTML=`${metaH(R.head)}<div class="row" style="justify-content:space-between"><span style="font-weight:600"><span class="nm" style="--pc:${R.drawer.color}">${esc(R.drawer.name)}</span> ${L.drawing}</span><button type="button" class="peek" id="pk">${L.peek}</button></div>
+ <div class="cvw"><canvas id="cv" aria-label="Canvas"></canvas></div>
+ <div class="tools">${cols.map(c=>`<button type="button" class="sw${R.col==c?' on':''}" data-c="${c}" style="--c:${c}" aria-label="${c}"></button>`).join('')}<span style="width:8px"></span>${[3,7,14].map(s=>`<button type="button" class="tb${R.sz==s&&R.col!='#fff'?' on':''}" data-s="${s}">${'●'.repeat(s==3?1:s==7?2:3)}</button>`).join('')}<button type="button" class="tb${R.col=='#fff'?' on':''}" id="er">${L.eraser}</button><button type="button" class="tb" id="un">${L.undo}</button><button type="button" class="tb" id="cl">${L.clear}</button></div>
+ <div><p class="lbl">${L.who} (+${R.word.pts} ${L.pts})</p><div class="chips">${ps.filter(p=>p.i!=R.drawer.i).map(p=>pchip(p,false)).join('')}</div></div>
+ <div class="row"><button type="button" class="ghost" id="gu">${L.giveUp}</button></div>`;
+ bindQuit();const pk=$('#pk');const show=e=>{e.preventDefault();pk.textContent=tx(R.word.w)},hide=()=>pk.textContent=L.peek;pk.addEventListener('pointerdown',show);['pointerup','pointerleave','pointercancel'].forEach(ev=>pk.addEventListener(ev,hide));
+ stage.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{R.col=b.dataset.c;if(R.sz>14)R.sz=4;drawBoardKeep()});
+ stage.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{R.sz=+b.dataset.s;if(R.col=='#fff')R.col='#2b2f36';drawBoardKeep()});
+ $('#er').onclick=()=>{R.col='#fff';R.sz=22;drawBoardKeep()};$('#un').onclick=()=>{R.strokes.pop();redraw()};$('#cl').onclick=()=>{R.strokes=[];redraw()};
+ stage.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>drawEnd(+b.dataset.p));$('#gu').onclick=()=>drawEnd(null);
+ canvasInit();if(R.left==null)timer(O.drawT,null,()=>{flash(L.timeUp);drawEnd(null)})}
+function drawBoardKeep(){stage.querySelectorAll('[data-c]').forEach(b=>b.classList.toggle('on',b.dataset.c==R.col));stage.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',+b.dataset.s==R.sz&&R.col!='#fff'));$('#er').classList.toggle('on',R.col=='#fff')}
+let cvRO=null;
+function redraw(){const cv=$('#cv');if(!cv)return;const ctx=cv.getContext('2d'),w=cv.clientWidth,h=cv.clientHeight;ctx.clearRect(0,0,w,h);ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.lineCap='round';ctx.lineJoin='round';
+ R.strokes.forEach(s=>{ctx.strokeStyle=s.c;ctx.lineWidth=s.w*w/600;ctx.beginPath();s.p.forEach(([x,y],i)=>i?ctx.lineTo(x*w,y*h):ctx.moveTo(x*w,y*h));if(s.p.length==1)ctx.lineTo(s.p[0][0]*w+.1,s.p[0][1]*h);ctx.stroke()})}
+function canvasInit(){const cv=$('#cv'),ctx=cv.getContext('2d');const fit=()=>{const d=window.devicePixelRatio||1;cv.width=cv.clientWidth*d;cv.height=cv.clientHeight*d;ctx.setTransform(d,0,0,d,0,0);redraw()};
+ if(cvRO)cvRO.disconnect();cvRO=new ResizeObserver(fit);cvRO.observe(cv);let cur=null;
+ const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
+ cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);cur={c:R.col,w:R.sz,p:[pt(e)]};R.strokes.push(cur);redraw()};
+ cv.onpointermove=e=>{if(!cur)return;const q=pt(e),w=cv.clientWidth,h=cv.clientHeight,l=cur.p[cur.p.length-1];cur.p.push(q);ctx.strokeStyle=cur.c;ctx.lineWidth=cur.w*w/600;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(l[0]*w,l[1]*h);ctx.lineTo(q[0]*w,q[1]*h);ctx.stroke()};
+ cv.onpointerup=cv.onpointercancel=()=>{cur=null}}
+function drawEnd(g){stop();acc();view=()=>drawEndV(g);if(g!=null){addPts(g,R.word.pts);addPts(R.drawer.i,R.word.pts);confetti(30);flash(t().bravo)}drawEndV(g)}
+function drawEndV(g){const L=t(),gp=g!=null&&P().find(p=>p.i==g);
+ stage.innerHTML=`${metaH(R.head)}<div class="reveal" style="--mc:${MC.draw}"><span class="tag">${L.wordWas}</span><p class="big">${esc(tx(R.word.w))}</p>${gp?`<p class="ask"><b class="nm" style="--pc:${gp.color}">${esc(gp.name)}</b> +${R.word.pts} · <b class="nm" style="--pc:${R.drawer.color}">${esc(R.drawer.name)}</b> +${R.word.pts}</p>`:''}</div><div class="row act"><button type="button" class="go" id="nx" style="--mc:${MC.draw}">${L.next} →</button></div>`;
+ bindQuit();$('#nx').onclick=()=>{R.k++;drawTurn()}}
+
+/* ---------- Penmime ---------- */
+function mimeStart(){R={gain:{},k:0,order:shuf(P().map(p=>p.i)),used:new Set()};sky('mime');acc();mimeTurn()}
+function mimeWord(){const pool=O.mimeL==1?WORDS.flat():WORDS[O.mimeL];let w,n=0;do{w=pick(pool);n++}while(R.used.has(w[0])&&n<50);R.used.add(w[0]);return w}
+function mimeTurn(){const L=t();if(R.k>=R.order.length)return finish();const p=P().find(x=>x.i==R.order[R.k]);R.actor=p;R.got=[];R.head=L.turn+' '+(R.k+1)+'/'+R.order.length;R.left=null;label(R.head+' · '+p.name);
+ pass(p,L.mimePass(O.mimeM),L.go,()=>{R.w=mimeWord();mimePlay();timer(O.mimeT,null,()=>{flash(L.timeUp);mimeEnd()})})}
+function mimePlay(){view=mimePlay;const L=t(),ps=P();
+ stage.innerHTML=`${metaH(R.head)}<div class="reveal" style="--mc:${MC.mime}"><span class="tag">${O.mimeM=='show'?L.show:L.desc}</span><p class="big">${esc(tx(R.w))}</p><p class="ask">${L.guessedN}: <b style="color:var(--ink)">${R.got.length}</b></p></div>
+ <div class="row act"><button type="button" class="go" id="ok" style="--mc:#9fdcc8">✓ ${L.ok}</button><button type="button" class="ghost" id="sk">${L.skip}</button></div>
+ <div><p class="lbl">${L.whoQ}</p><div class="chips">${ps.filter(p=>p.i!=R.actor.i).map(p=>pchip(p,false)).join('')}</div></div>`;
+ bindQuit();const nextW=g=>{R.got.push(R.w);addPts(R.actor.i,1);if(g!=null)addPts(g,1);R.w=mimeWord();mimePlay()};
+ $('#ok').onclick=()=>nextW(null);$('#sk').onclick=()=>{R.w=mimeWord();mimePlay()};stage.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>nextW(+b.dataset.p))}
+function mimeEnd(){stop();acc();view=mimeEnd;const L=t();if(R.got.length>=3)confetti(30);
+ stage.innerHTML=`${metaH(R.head)}<p class="ask">${L.turnEnd} · ${esc(R.actor.name)}</p><p class="big">${R.got.length} <span style="font-size:.45em;color:var(--mute);font-weight:500">${L.guessedN.toLowerCase()}</span></p>${R.got.length?`<div class="chips">${R.got.map(w=>`<span class="chip" style="display:inline-flex;align-items:center">${esc(tx(w))}</span>`).join('')}</div>`:''}
+ <div class="row act"><button type="button" class="go" id="nx" style="--mc:${MC.mime}">${L.next} →</button></div>`;bindQuit();$('#nx').onclick=()=>{R.k++;mimeTurn()}}
+
+/* ---------- Penbluff ---------- */
+function bluffStart(){R={gain:{},qs:shuf(FACTS).slice(0,O.bluffN),k:0,v:{},shown:false};sky('bluff');acc();bluffQ()}
+function bluffQ(){view=bluffQ;const L=t(),ps=P(),f=R.qs[R.k];R.head=L.q+' '+(R.k+1)+'/'+R.qs.length;label(R.head);acc();
+ stage.innerHTML=`${metaH(R.head)}<div class="bar" style="--mc:${MC.bluff}"><i style="width:${R.k/R.qs.length*100}%"></i></div><p class="ask">${L.bluffQ}</p><p class="q">${esc(tx([f[0],f[1]]))}</p>
+ <div class="votes">${ps.map(p=>{const v=R.v[p.i],win=R.shown&&v!=null&&(v==1)==!!f[2];return `<div class="vrow${win?' win':''}" style="--pc:${p.color}"><span><i></i>${esc(p.name)}${win?' <small style="color:var(--ok)">+1</small>':''}</span><div class="row"><button type="button" class="vb t${v==1?' on':''}" data-p="${p.i}" data-v="1"${R.shown?' disabled':''}>${L.tr}</button><button type="button" class="vb f${v==0?' on':''}" data-p="${p.i}" data-v="0"${R.shown?' disabled':''}>${L.fa}</button></div></div>`}).join('')}</div>
+ ${R.shown?`<div class="res ${f[2]?'g':'r'}"><b>${f[2]?L.isTrue:L.isFalse}</b> ${esc(tx([f[3],f[4]]))}</div><div class="row act"><button type="button" class="go" id="nx" style="--mc:${MC.bluff}">${R.k+1>=R.qs.length?L.end:L.next} →</button></div>`:`<div class="row act"><button type="button" class="go" id="rv" style="--mc:${MC.bluff}">${L.reveal2} →</button></div>`}`;
+ bindQuit();
+ stage.querySelectorAll('.vb').forEach(b=>b.onclick=()=>{const i=+b.dataset.p,v=+b.dataset.v;R.v[i]=R.v[i]===v?undefined:v;bluffQ()});
+ if(R.shown)$('#nx').onclick=()=>{R.k++;R.v={};R.shown=false;if(R.k>=R.qs.length)finish();else bluffQ()};
+ else $('#rv').onclick=()=>{R.shown=true;let any=0;ps.forEach(p=>{const v=R.v[p.i];if(v!=null&&(v==1)==!!f[2]){addPts(p.i,1);any++}});if(any)confetti(20);flash(f[2]?L.isTrue:L.isFalse);bluffQ()}}
+
+/* ---------- global ---------- */
+const MQ=matchMedia('(max-width:700px)');let PH=MQ.matches;
+function phone(){PH=MQ.matches;document.documentElement.classList.toggle('phone',PH)}
+MQ.addEventListener('change',()=>{phone();if(cvRO&&$('#cv'))redraw()});
+function applyLang(){phone();document.documentElement.lang=lang;document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.lang==lang));$('#sub').textContent=t().sub;$('#credit').textContent=t().credit;pengs()}
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{lang=b.dataset.lang;st.set('lang',lang);applyLang();if(view)view();if(!R)label()});
+applyLang();home();
+if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
